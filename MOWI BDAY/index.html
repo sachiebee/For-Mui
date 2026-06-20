@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mowi's Bday</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #263438;
+    color: white;
+}
+
+/* ---------- SCREEN SYSTEM ---------- */
+.screen {
+    display: none;
+    min-height: 100vh;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.active {
+    display: flex;
+}
+
+/* ---------- BUTTON ---------- */
+button {
+    background: #8d908f;
+    border: none;
+    padding: 20px 28px;
+    border-radius: 10px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 9px;
+}
+
+/* ---------- HOME ---------- */
+.banner {
+    width: 100%;
+    max-width: 1100px;
+    aspect-ratio: 16 / 9;
+    object-fit:cover;
+    border-radius: 12px;
+}
+
+/* ---------- LETTER CARD ---------- */
+.card-container {
+    perspective: 1200px;
+    width: 90%;
+    max-width: 1000px;
+}
+
+.card-wrapper{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:20px;
+    width:100%;
+}
+
+.nav-btn{
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    font-size:28px;
+    padding:0;
+    flex-shrink:0;
+}
+
+.card {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.8s;
+    cursor: pointer;
+}
+
+.card.flipped {
+    transform: rotateY(180deg);
+}
+
+.face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.front img,
+.back img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.back {
+    transform: rotateY(180deg);
+}
+
+/* ---------- LETTER INFO ---------- */
+.info {
+    margin-top: 15px;
+    font-size: 18px;
+}
+
+/* ---------- VIDEO ---------- */
+video {
+    width: 90%;
+    max-width: 830px;
+    border-radius: 12px;
+    margin: 10px 0;
+}
+
+
+</style>
+</head>
+<body>
+
+<!-- MUSIC -->
+<audio id="music" loop>
+    <source src="music.mp3">
+</audio>
+
+<!-- HOME -->
+<div class="screen active" id="home">
+
+    <img class="banner" src="banner.png">
+
+    <button onclick="goToLetters()">...(*￣０￣)ノ ⇨</button>
+
+</div>
+
+<!-- LETTERS -->
+<div class="screen" id="letters">
+
+    <div class="card-wrapper">
+
+        <button class="nav-btn left" onclick="prevLetter()">◁</button>
+
+        <div class="card-container">
+
+            <div class="card" id="card" onclick="flipCard()">
+
+                <div class="face front">
+                    <img id="frontImg" src="stripe.png">
+                </div>
+
+                <div class="face back">
+                    <img id="backImg" src="letters/1.png">
+                </div>
+
+            </div>
+
+        </div>
+
+        <button class="nav-btn right" onclick="nextLetter()">▷</button>
+
+    </div>
+
+    <div class="info">
+        Letter <span id="count">1</span> / 14
+    </div>
+
+</div>
+
+<!-- VIDEOS -->
+<div class="screen" id="videos">
+
+    <h1>~(=^‥^)ノ</h1>
+
+    <iframe width="800" height="450"
+        src="https://www.youtube.com/embed/2aWAlisGcf4"
+        frameborder="0"
+        allow="autoplay; encrypted-media"
+        allowfullscreen>
+    </iframe>
+
+</div>
+
+<script>
+
+let index = 0;
+let flipped = false;
+
+const letters = [
+"letters/1.png",
+"letters/2.png",
+"letters/3.png",
+"letters/4.png",
+"letters/5.png",
+"letters/6.png",
+"letters/7.png",
+"letters/8.png",
+"letters/9.png",
+"letters/10.png",
+"letters/11.png",
+"letters/12.png",
+"letters/13.png",
+"letters/14.png"
+];
+
+const card = document.getElementById("card");
+const backImg = document.getElementById("backImg");
+const frontImg = document.getElementById("frontImg");
+const music = document.getElementById("music");
+
+/* ---------- NEW SOUNDS ---------- */
+const flipSound = new Audio("flip.mp3");
+const clickSound = new Audio("click.mp3");
+
+/* ---------- ALL BUTTONS CLICK SOUND ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("button").forEach(button => {
+        button.addEventListener("click", () => {
+            clickSound.currentTime = 0;
+            clickSound.play();
+        });
+    });
+});
+
+function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+/* ---------- HOME → LETTERS ---------- */
+function goToLetters() {
+    showScreen("letters");
+    music.volume = 0.6;
+    music.play();
+}
+
+/* ---------- FLIP CARD ---------- */
+function flipCard() {
+
+    flipSound.currentTime = 0;
+    flipSound.play();
+
+    flipped = !flipped;
+    card.classList.toggle("flipped");
+
+    if (flipped) {
+        backImg.src = letters[index];
+    }
+}
+
+/* ---------- NEXT LETTER ---------- */
+function nextLetter() {
+
+    if (index < letters.length - 1) {
+        index++;
+
+        flipped = false;
+        card.classList.remove("flipped");
+
+        frontImg.src = "stripe.png";
+        backImg.src = letters[index];
+
+        document.getElementById("count").innerText = index + 1;
+    }
+    else {
+        showScreen("videos");
+    }
+}
+
+function prevLetter() {
+
+    if(index > 0){
+
+        index--;
+
+        flipped = false;
+        card.classList.remove("flipped");
+
+        frontImg.src = "stripe.png";
+        backImg.src = letters[index];
+
+        document.getElementById("count").innerText = index + 1;
+    }
+}
+
+/* ---------- MUSIC STOP ---------- */
+function stopMusic() {
+    music.pause();
+}
+
+</script>
+
+</body>
+</html>
